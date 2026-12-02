@@ -374,3 +374,5 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 if(!window.__qtLoaded&&!window.__qtLoading){window.__qtLoading=true;var _qt=document.createElement("script");_qt.src="quiz-timer.js";document.head.appendChild(_qt);}
 /* Study / Test switch rides along the same way (test-mode.js). */
 if(!window.__tmLoaded&&!window.__tmLoading){window.__tmLoading=true;var _tm=document.createElement("script");_tm.src="test-mode.js";document.head.appendChild(_tm);}
+/* Rep counter rides along too (rep-counter.js): daily totals + times-seen per question, shown on int-reps.html. */
+if(!window.RepLog&&!window.__rcLoading){window.__rcLoading=true;var _rc=document.createElement("script");_rc.src="rep-counter.js";document.head.appendChild(_rc);}
