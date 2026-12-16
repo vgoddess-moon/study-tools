@@ -158,3 +158,6 @@ function start(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+/* Cloud sync rides along from here too (12/15), so pages that load rep-counter.js directly
+   (int-reps, bank pages, anchor cases, HESI review) sync as well. Never on share/ pages. */
+if(!window.CloudSync&&!window.__csLoading&&!/\/share\//.test(location.pathname)){window.__csLoading=true;var _cs=document.createElement('script');_cs.src='cloud-sync.js';document.head.appendChild(_cs);}

@@ -1,5 +1,6 @@
 /* cloud-sync.js: automatic phone/iPad/laptop sync.
-   12/15: test page passed on 3 devices. Loaded by weak-tracker.js on every quiz page (never share/).
+   12/15: test page passed on 3 devices. Loaded by weak-tracker.js and rep-counter.js (never share/).
+   Writes: events/ (one per answer) + days/{day}_{device} (daily per-page totals incl. Saunders).
    Manual RC1/WQ1/System codes stay as the backup. Adds a small cloud pill under the "N today" pill.
    - Firebase Firestore (free Spark) + email/password sign-in, offline cache on.
    - Every answered .q-card becomes ONE append-only event with a deterministic id
@@ -120,6 +121,27 @@
     }).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
   }
   window.addEventListener('online', emit); window.addEventListener('offline', emit);
+
+  /* ---- daily rollup: this device's answers per page today (+ Saunders/HESI taps), from repLog ----
+     users/{uid}/days/{YYYY-MM-DD}_{device}. Overwritten with the latest numbers (one doc per device
+     per day, only this device writes it), so the School Agent can read real totals. Not counted as "waiting". */
+  var lastRoll = '';
+  function rollup() {
+    if (!user || !fb || !window.RepLog) return;
+    try {
+      var o = window.RepLog.load(), id = window.RepLog.device(), dd = day(), m = o.dev[id];
+      var pages = (m && m.d && m.d[dd]) || {}, tot = 0;
+      Object.keys(pages).forEach(function (k) { tot += pages[k] || 0; });
+      var doc = { day: dd, device: id, pages: pages, total: tot };
+      if (o.sa && o.sa[dd]) doc.saunders = o.sa[dd][0];
+      var j = JSON.stringify(doc); if (j === lastRoll) return; lastRoll = j;
+      doc.ts = Date.now();
+      fb.F.setDoc(fb.F.doc(fb.db, 'users', user.uid, 'days', dd + '_' + id), doc).catch(function () { lastRoll = ''; });
+    } catch (e) {}
+  }
+  ready.then(function () { setInterval(rollup, 10000); listeners.push(function () { rollup(); }); }).catch(function () {});
+  document.addEventListener('visibilitychange', function () { if (document.hidden) rollup(); });
+  window.addEventListener('storage', function (e) { if (e.key === 'repLog') rollup(); });
 
   /* ---- small status pill on real pages (sync-test.html has its own) ---- */
   function label(s) {
