@@ -1,0 +1,86 @@
+/* glow-theme.css: the whole-page "glow-up" look (12/16). Same lilac/pink sparkle as the
+   10-minute focus card, applied to every block the pages share: header, boxes, question
+   cards, answer options, buttons, progress, score and history. CSS only: it never touches
+   storage keys, scores, engines or saved answers. Gold/inline-colored boxes keep their colors.
+   Loaded with one <link rel="stylesheet" href="glow-theme.css"> right before </head>. */
+:root{--g-lilac:#c4b5fd;--g-lilac2:#a78bfa;--g-pink:#f9a8d4;--g-pink2:#f472b6;--g-line:#3b2d4a;--g-card:#17131f;--g-card2:#120f18;--g-glow:0 6px 24px rgba(167,139,250,.14)}
+
+/* ---- page + twinkle layer ---- */
+html{background:#0c0a10}
+body{background:radial-gradient(1200px 600px at 10% -10%,rgba(244,114,182,.10),transparent 60%),radial-gradient(1000px 700px at 110% 10%,rgba(167,139,250,.12),transparent 60%),#0c0a10 !important;background-attachment:fixed !important}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.55;
+  background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 28% 72%,#f5d0fe 50%,transparent 51%),radial-gradient(1.5px 1.5px at 46% 34%,#e9d5ff 50%,transparent 51%),radial-gradient(1px 1px at 63% 86%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 22%,#fbcfe8 50%,transparent 51%),radial-gradient(1px 1px at 90% 58%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 90%,#e9d5ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 54% 6%,#fff 50%,transparent 51%);
+  animation:g-twinkle 5s ease-in-out infinite alternate}
+@keyframes g-twinkle{from{opacity:.25}to{opacity:.7}}
+
+/* ---- header ---- */
+.exam-header{position:relative}
+.exam-header h1,.container>h1:first-of-type{background:linear-gradient(90deg,var(--g-pink),var(--g-lilac));-webkit-background-clip:text;background-clip:text;color:transparent !important}
+.exam-header h1::after{content:" \2726";-webkit-text-fill-color:var(--g-pink);color:var(--g-pink);font-size:.7em;animation:g-pulse 2.4s ease-in-out infinite}
+@keyframes g-pulse{0%,100%{opacity:.35}50%{opacity:1}}
+.exam-header .subtitle,.subtitle{color:#d8c8f0}
+.back-link{display:inline-flex;align-items:center;gap:.3rem;padding:.35rem .8rem;border-radius:99px;border:1px solid var(--g-line);background:rgba(36,26,46,.7);color:#e9d5ff !important;text-decoration:none}
+.back-link:hover{border-color:var(--g-lilac2);box-shadow:0 0 14px rgba(167,139,250,.35)}
+
+/* ---- boxes + cards (gold/inline-colored boxes keep their inline colors) ---- */
+.exam-info,.svg-card,.ref-box,.score-card,.hist-wrap,.stats-wrap,.breakdown-wrap,.q-card,.filter-bar,.last-attempt,.case,.card{border-radius:16px;border-color:var(--g-line);box-shadow:var(--g-glow)}
+.exam-info:not([style*="background"]),.svg-card,.ref-box,.score-card,.hist-wrap,.stats-wrap,.q-card,.filter-bar{background:linear-gradient(160deg,var(--g-card) 0%,var(--g-card2) 100%)}
+.svg-card h3,.ref-box h4:not([style]),.score-card h2,.hist-wrap h3,.stats-body h4{color:#f5d0fe}
+.q-card{transition:border-color .2s,box-shadow .2s}
+.q-card:hover{border-color:#4c3a60}
+.q-card.answered-correct{border-color:#22c55e;box-shadow:0 0 0 1px rgba(34,197,94,.25),0 6px 22px rgba(34,197,94,.14)}
+.q-card.answered-wrong{border-color:#ef4444;box-shadow:0 0 0 1px rgba(239,68,68,.25),0 6px 22px rgba(239,68,68,.14)}
+.q-card.answered-partial{border-color:#f59e0b;box-shadow:0 0 0 1px rgba(245,158,11,.25),0 6px 22px rgba(245,158,11,.12)}
+.q-num{color:var(--g-lilac)}
+
+/* ---- answer options ---- */
+.opt{border-radius:12px;transition:border-color .15s,box-shadow .15s,background .15s}
+.opt:hover{border-color:var(--g-lilac2);box-shadow:0 0 0 1px rgba(167,139,250,.35),0 0 16px rgba(167,139,250,.18)}
+.opt.selected:not(.correct-show):not(.wrong-show):not(.correct):not(.wrong):not(.correct-opt):not(.wrong-opt):not(.c-right):not(.c-wrong):not(.c-missed):not(.right):not(.ok):not(.bad):not(.miss){border-color:var(--g-lilac);background:#221a30;box-shadow:0 0 0 1px rgba(196,181,253,.45)}
+.opt.correct-show{box-shadow:0 0 0 1px rgba(34,197,94,.5),0 0 16px rgba(34,197,94,.2)}
+.opt.wrong-show{box-shadow:0 0 0 1px rgba(239,68,68,.5),0 0 16px rgba(239,68,68,.2)}
+.opt-letter{border-radius:10px}
+.opt.selected:not(.correct-show):not(.wrong-show):not(.correct):not(.wrong):not(.correct-opt):not(.wrong-opt):not(.c-right):not(.c-wrong):not(.c-missed):not(.right):not(.ok):not(.bad):not(.miss) .opt-letter{background:linear-gradient(135deg,var(--g-pink),var(--g-lilac));color:#1a0b22;border-color:transparent}
+
+/* ---- buttons ---- */
+.btn-submit,.btn-restart,.submit-btn,.btn-primary{background:linear-gradient(90deg,var(--g-pink),var(--g-lilac)) !important;color:#1a0b22 !important;border:0 !important;border-radius:12px;font-weight:700;box-shadow:0 4px 18px rgba(244,114,182,.25);transition:transform .12s,box-shadow .15s}
+.btn-submit:hover,.btn-restart:hover,.submit-btn:hover,.btn-primary:hover{box-shadow:0 6px 24px rgba(196,181,253,.4);transform:translateY(-1px)}
+.btn-submit:active,.btn-restart:active,.submit-btn:active{transform:translateY(0)}
+.btn-submit:disabled,.submit-btn:disabled{background:#2a2433 !important;color:#c4b8d6 !important;box-shadow:none;transform:none;cursor:not-allowed}
+.btn-missed,.btn-clear,.quiz-reset{border-radius:12px;border-color:var(--g-line)}
+.btn-missed:hover,.btn-clear:hover,.quiz-reset:hover{border-color:var(--g-lilac2);box-shadow:0 0 14px rgba(167,139,250,.25)}
+.fbtn{border-radius:99px;transition:box-shadow .15s,border-color .15s}
+.fbtn:hover{border-color:var(--g-lilac2);box-shadow:0 0 12px rgba(167,139,250,.25)}
+.fbtn.active{background:linear-gradient(90deg,var(--g-pink),var(--g-lilac)) !important;color:#1a0b22 !important;border-color:transparent !important}
+
+/* ---- progress ---- */
+.progress-wrap{border-radius:99px;background:#1c1726;overflow:hidden}
+.progress-bar{border-radius:99px;background:linear-gradient(90deg,var(--g-pink2),var(--g-lilac2),var(--g-pink)) !important;background-size:200% 100% !important;animation:g-shimmer 3s linear infinite}
+@keyframes g-shimmer{from{background-position:0 0}to{background-position:200% 0}}
+
+/* ---- score + history ---- */
+.big-score{background:linear-gradient(90deg,var(--g-pink),var(--g-lilac));-webkit-background-clip:text;background-clip:text;color:transparent !important;text-shadow:none}
+.last-attempt .score-val,.h-score,.bd-score{color:var(--g-pink)}
+.weak-bar,.st-blk-bar{border-radius:99px;overflow:hidden}
+.weak-bar i,.st-blk-bar i{background:linear-gradient(90deg,var(--g-pink2),var(--g-lilac2)) !important}
+.hist-row.best,.st-row.best{box-shadow:inset 3px 0 0 var(--g-pink)}
+
+/* ---- small touches ---- */
+.vocab-tip,.sata-hint{border-radius:10px}
+::selection{background:rgba(196,181,253,.35)}
+a:focus-visible,button:focus-visible,.opt:focus-visible{outline:3px solid var(--g-lilac);outline-offset:2px}
+
+/* ---- dashboard + other page blocks ---- */
+.card,.card-group,.cal-card,.ref,.pdf,.nu,.accordion-header,.subject-header{transition:box-shadow .2s,border-color .2s,transform .15s}
+.card:hover,.card-group:hover,.cal-card:hover,.ref:hover,.pdf:hover,.nu:hover{box-shadow:0 0 0 1px rgba(196,181,253,.35),0 8px 26px rgba(167,139,250,.22);transform:translateY(-1px)}
+.accordion-header:hover,.subject-header:hover{box-shadow:0 0 18px rgba(167,139,250,.18)}
+.tab.active{box-shadow:0 0 16px rgba(244,114,182,.35)}
+.tabs{box-shadow:var(--g-glow)}
+.search-input:focus{border-color:var(--g-lilac2) !important;box-shadow:0 0 0 1px rgba(167,139,250,.4),0 0 20px rgba(167,139,250,.2)}
+.qchip:hover,.weakbtn:hover{box-shadow:0 0 12px rgba(196,181,253,.3)}
+.sync-fab,.mk-fab{box-shadow:0 0 18px rgba(244,114,182,.35)}
+.btn:not(.ghost):not(.fbtn){border-radius:12px;box-shadow:0 4px 16px rgba(196,181,253,.18)}
+.btn:not(.ghost):not(.fbtn):hover{box-shadow:0 6px 22px rgba(196,181,253,.35)}
+.score-badge,.badge{border-radius:99px}
+
+@media (prefers-reduced-motion:reduce){body::before,.exam-header h1::after,.progress-bar{animation:none}}
