@@ -92,6 +92,67 @@
     });
   }
 
+  /* ---- one-time upload of this device's OLD history ("Upload this device" on sync-test.html) ----
+     Reads (never changes) examHistory, testModeLog, repLog, weakQ. Every doc id comes from its content,
+     so tapping twice, or uploading the same run from two devices (System-code copies), never duplicates. */
+  function h2(s) {
+    var a = 2166136261, b = 5381;
+    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); a ^= c; a = Math.imul(a, 16777619) >>> 0; b = (Math.imul(b, 33) + c) >>> 0; }
+    return a.toString(36) + b.toString(36) + s.length.toString(36);
+  }
+  function chunks(str, size) { var out = []; for (var i = 0; i < str.length; i += size) out.push(str.slice(i, i + size)); return out.length ? out : ['']; }
+  function migrate(progress) {
+    progress = progress || function () {};
+    return ready.then(function () {
+      if (!user) throw new Error('sign in first');
+      var F = fb.F, dev = device(), docs = [], counts = { runs: 0, testRuns: 0, days: 0, weakChunks: 0, seenChunks: 0 };
+      function get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
+      (get('examHistory') || []).forEach(function (r) {
+        if (!r) return; var raw = JSON.stringify(r), t = Date.parse(r.date) || 0;
+        docs.push(['events', 'run_' + h2(raw), { kind: 'run', page: String(r.examId || '?'), ts: t, runDay: t ? day(new Date(t)) : '',
+          device: 'migrated', score: +r.score || 0, correct: +r.correct || 0, total: +r.total || 0, label: String(r.examLabel || ''), migrated: true, raw: raw }, false]);
+        counts.runs++;
+      });
+      (get('testModeLog') || []).forEach(function (r) {
+        if (!r) return; var raw = JSON.stringify(r), t = Date.parse(r.d) || 0;
+        docs.push(['events', 'test_' + h2(raw), { kind: 'testrun', page: String(r.p || '?'), ts: t, runDay: t ? day(new Date(t)) : '',
+          device: 'migrated', score: +r.s || 0, n: +r.n || 0, label: String(r.f || ''), migrated: true, raw: raw }, false]);
+        counts.testRuns++;
+      });
+      var o = get('repLog');
+      if (o && o.dev) {
+        Object.keys(o.dev).forEach(function (id) {
+          var m = o.dev[id] || {}, d = m.d || {};
+          Object.keys(d).forEach(function (dd) {
+            var tot = 0; Object.keys(d[dd] || {}).forEach(function (k) { tot += d[dd][k] || 0; });
+            docs.push(['days', dd + '_' + id, { day: dd, device: id, pages: d[dd] || {}, total: tot }, true]); counts.days++;
+          });
+          chunks(JSON.stringify(m.s || {}), 300000).forEach(function (c, i, all) {
+            docs.push(['state', 'seen_' + id + '_' + i, { device: id, part: i, parts: all.length, raw: c }, false]); counts.seenChunks++;
+          });
+        });
+        docs.push(['state', 'saunders', { raw: JSON.stringify({ sa: o.sa || {}, cal: o.cal || {} }), from: dev, ts: Date.now() }, false]);
+      }
+      var w = get('weakQ');
+      if (w) chunks(JSON.stringify(w), 300000).forEach(function (c, i, all) {
+        docs.push(['state', 'weakQ_' + dev + '_' + i, { device: dev, part: i, parts: all.length, raw: c, ts: Date.now() }, false]); counts.weakChunks++;
+      });
+      docs.push(['meta', 'migration_' + dev, { device: dev, ts: Date.now(), counts: counts, ua: navigator.userAgent.slice(0, 120) }, false]);
+      var i = 0, total = docs.length;
+      function next() {
+        if (i >= total) { try { localStorage.setItem('csMigrated', String(Date.now())); } catch (e) {} return counts; }
+        var b = F.writeBatch(fb.db), end = Math.min(i + 300, total);
+        for (var j = i; j < end; j++) {
+          var x = docs[j], ref = F.doc(fb.db, 'users', user.uid, x[0], x[1]);
+          if (x[3]) b.set(ref, x[2], { merge: true }); else b.set(ref, x[2]);
+        }
+        progress({ done: i, total: total, waiting: !navigator.onLine });
+        return b.commit().then(function () { i = end; progress({ done: i, total: total }); return next(); });
+      }
+      return next();
+    });
+  }
+
   /* ---- capture answers on the page (same signal rep-counter.js uses) ---- */
   function startCapture() {
     if (!window.MutationObserver || !document.body) return;
@@ -165,5 +226,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startCapture); else startCapture();
 
   window.CloudSync = { ready: ready, signIn: signIn, signOut: signOut, status: status, recordAnswer: recordAnswer,
-    recent: recent, countToday: countToday, onChange: function (f) { listeners.push(f); f(status()); }, day: day, device: device };
+    recent: recent, countToday: countToday, migrate: migrate, onChange: function (f) { listeners.push(f); f(status()); }, day: day, device: device };
 })();
