@@ -376,3 +376,5 @@ if(!window.__qtLoaded&&!window.__qtLoading){window.__qtLoading=true;var _qt=docu
 if(!window.__tmLoaded&&!window.__tmLoading){window.__tmLoading=true;var _tm=document.createElement("script");_tm.src="test-mode.js";document.head.appendChild(_tm);}
 /* Rep counter rides along too (rep-counter.js): daily totals + times-seen per question, shown on int-reps.html. */
 if(!window.RepLog&&!window.__rcLoading){window.__rcLoading=true;var _rc=document.createElement("script");_rc.src="rep-counter.js";document.head.appendChild(_rc);}
+/* Cloud sync rides along (cloud-sync.js, 12/15): every answer also becomes one cloud event, so phone/iPad/laptop agree. Never on share/ pages. */
+if(!window.CloudSync&&!window.__csLoading&&!/\/share\//.test(location.pathname)){window.__csLoading=true;var _cs=document.createElement("script");_cs.src="cloud-sync.js";document.head.appendChild(_cs);}

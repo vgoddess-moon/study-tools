@@ -1,5 +1,6 @@
-/* cloud-sync.js: automatic phone/iPad/laptop sync (TEST PHASE, 12/15).
-   Loaded ONLY by sync-test.html for now. Live quiz pages do not load it yet.
+/* cloud-sync.js: automatic phone/iPad/laptop sync.
+   12/15: test page passed on 3 devices. Loaded by weak-tracker.js on every quiz page (never share/).
+   Manual RC1/WQ1/System codes stay as the backup. Adds a small cloud pill under the "N today" pill.
    - Firebase Firestore (free Spark) + email/password sign-in, offline cache on.
    - Every answered .q-card becomes ONE append-only event with a deterministic id
      (device_day_page_hash_n), so re-sends and double uploads never duplicate.
@@ -45,7 +46,7 @@
     } catch (e) { db = F.getFirestore(app); }
     fb = { A: A, F: F, auth: auth, db: db };
     A.onAuthStateChanged(auth, function (u) { user = u; emit(); });
-    F.onSnapshotsInSync(db, function () { if (pending) { pending = 0; lastOk = Date.now(); emit(); } });
+    /* pending = writes the SERVER has not confirmed yet (setDoc resolves only on server ack). */
     return fb;
   }).catch(function (e) { lastErr = 'SDK load failed: ' + e.message; emit(); throw e; });
 
@@ -119,6 +120,26 @@
     }).observe(document.body, { attributes: true, attributeFilter: ['class'], subtree: true });
   }
   window.addEventListener('online', emit); window.addEventListener('offline', emit);
+
+  /* ---- small status pill on real pages (sync-test.html has its own) ---- */
+  function label(s) {
+    if (!s.signedIn) return '\u2601 sign in';
+    if (s.pending) return '\u2601 ' + s.pending + ' waiting' + (s.online ? '' : ' (offline)');
+    if (s.error) return '\u2601 \u26a0 retrying';
+    return '\u2601 synced';
+  }
+  function mountPill() {
+    if (/sync-test/.test(pageName()) || document.getElementById('csPill')) return;
+    var p = document.createElement('a'); p.id = 'csPill'; p.href = 'sync-test.html'; p.title = 'Cloud sync status (tap for details)';
+    p.style.cssText = 'position:fixed;right:.6rem;top:2.55rem;z-index:9996;background:#160f1fee;border:1px solid #c084fc66;color:#e9d5ff;' +
+      'font:600 .72rem/1 system-ui,sans-serif;padding:.32rem .6rem;border-radius:999px;text-decoration:none;opacity:.92';
+    document.body.appendChild(p);
+    var paint = function (s) { p.textContent = label(s); p.style.borderColor = (!s.signedIn || s.error) ? '#f59e0b99' : s.pending ? '#c084fc' : '#10b98166'; };
+    listeners.push(paint); paint(status());
+    /* a write that waits more than a few seconds is shown as waiting; re-check each 5 s */
+    setInterval(function () { paint(status()); }, 5000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPill); else mountPill();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startCapture); else startCapture();
 
   window.CloudSync = { ready: ready, signIn: signIn, signOut: signOut, status: status, recordAnswer: recordAnswer,
