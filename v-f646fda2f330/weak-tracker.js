@@ -223,7 +223,8 @@ function startObserver(){
     return l.contains('answered-correct')||l.contains('answered-wrong')||l.contains('answered-partial');
   }
   function handle(card){
-    if(window.__rsReplaying)return;
+    // Restored answers are marked as already recorded (see rep-counter.js, 12/20).
+    if(window.__rsReplaying||!active){if(answered(card)&&!card._wq)card._wq={restored:1};return;}
     var has=answered(card);
     if(has&&!card._wq&&active){
       var snap=snapshot(card);
@@ -238,7 +239,7 @@ function startObserver(){
       else if(tok.event==='same-sitting')toast('Right — counts again after a break','#64748b');
       updatePill();
     }else if(!has&&card._wq){
-      if(card._wqUndo){undo(card._wq);updatePill();}
+      if(card._wqUndo&&!card._wq.restored){undo(card._wq);updatePill();}
       card._wq=null;card._wqUndo=false;
     }
   }

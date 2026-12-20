@@ -162,7 +162,7 @@
     });
     function res(c) { var l = c.classList; return l.contains('answered-correct') ? 'correct' : l.contains('answered-wrong') ? 'wrong' : l.contains('answered-partial') ? 'partial' : ''; }
     function handle(card) {
-      if (window.__rsReplaying) return;
+      if (window.__rsReplaying || !active) { if (res(card) && !card._cs) card._cs = 1; return; }   // restored, not a new answer
       var r = res(card);
       if (r && !card._cs && active) {
         var st = card.querySelector('.q-stem'), text = st ? st.textContent.replace(/\s+/g, ' ').trim() : '';
@@ -226,5 +226,12 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startCapture); else startCapture();
 
   window.CloudSync = { ready: ready, signIn: signIn, signOut: signOut, status: status, recordAnswer: recordAnswer,
-    recent: recent, countToday: countToday, migrate: migrate, onChange: function (f) { listeners.push(f); f(status()); }, day: day, device: device };
+    recent: recent, countToday: countToday, migrate: migrate, onChange: function (f) { listeners.push(f); f(status()); }, day: day, device: device,
+    _fb: function () { return fb; }, _user: function () { return user; } };
+
+  /* 12/20: cross-device progress (device-sync.js) rides along once the SDK is up. */
+  ready.then(function () {
+    if (window.DeviceSync || document.getElementById('dsScript')) return;
+    var s = document.createElement('script'); s.id = 'dsScript'; s.src = 'device-sync.js'; document.head.appendChild(s);
+  }).catch(function () {});
 })();

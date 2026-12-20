@@ -136,7 +136,9 @@ function start(){
   });
   function answered(c){var l=c.classList;return l.contains('answered-correct')||l.contains('answered-wrong')||l.contains('answered-partial');}
   function handle(card){
-    if(window.__rsReplaying)return;
+    // Restored answers (resume.js replay, or a page restoring before the first real tap) are marked
+    // as already counted, so a later class change on that card never counts it a second time (12/20).
+    if(window.__rsReplaying||!active){if(answered(card)&&!card._rc)card._rc={restored:1};return;}
     var has=answered(card);
     if(has&&!card._rc&&active){
       var st=card.querySelector('.q-stem');
@@ -146,7 +148,7 @@ function start(){
       bump(card._rc.pg,card._rc.k,card._rc.dd,1);
       updatePill();
     }else if(!has&&card._rc){
-      if(card._rcUndo){bump(card._rc.pg,card._rc.k,card._rc.dd,-1);updatePill();}
+      if(card._rcUndo&&!card._rc.restored){bump(card._rc.pg,card._rc.k,card._rc.dd,-1);updatePill();}
       card._rc=null;card._rcUndo=false;
     }
   }
