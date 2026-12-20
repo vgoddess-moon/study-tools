@@ -108,7 +108,7 @@
     if (!raw || raw === lastRsSent) return Promise.resolve();
     var s = parse(raw); if (!s) return Promise.resolve();
     var sent = raw;
-    return put(RSID, { kind: 'rs', path: path, device: dev(), ts: s.ts || Date.now(), sess: raw, sentAt: Date.now() })
+    return put(RSID, { kind: 'rs', path: path, search: location.search || '', device: dev(), ts: s.ts || Date.now(), sess: raw, sentAt: Date.now() })
       .then(function () { lastRsSent = sent; state.place = 'synced'; state.lastPush = Date.now(); }, fail('place push'));
   }
   function adoptIfNewer(why) {
@@ -126,7 +126,11 @@
       set(RSKEY, x.sess); lastRsSent = x.sess;
       if (!remote.done || localOpen) {
         try { sessionStorage.setItem('dsAdopted', '1'); } catch (e) {}
-        location.reload();
+        // The run was started from a link with its own filter (?f=..., ?only=...): open that same link,
+        // or the replay would land on a different question set.
+        var rs = x.search || '';
+        if (!remote.done && rs !== (location.search || '')) location.replace(path + rs + location.hash);
+        else location.reload();
       }
     }, fail('place pull'));
   }
