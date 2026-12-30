@@ -9,7 +9,8 @@
      3. On reload the log is replayed. Storage writes are switched off during the
         replay, so scores, history and the weak list are never counted twice.
    A finished quiz (score card showing) still opens clean, like before.
-   Must load as the FIRST script in <head>. Kill switch: localStorage keepPlace = '0'. */
+   Must load as the FIRST script in <head>. Kill switch: localStorage keepPlace = '0'.
+   One saved place per page, tagged with the link it belongs to (q = ?ch=/?f=...). */
 (function () {
   'use strict';
   if (window.__rsLoaded) return;
@@ -22,10 +23,22 @@
   function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function read() { try { return JSON.parse(LS.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function write(o) { try { Storage.prototype.setItem.call(LS, KEY, JSON.stringify(o)); } catch (e) {} }
-  function fresh() { return { v: 1, seed: (realRandom() * 4294967296) >>> 0, log: [], done: false, ts: realNow() }; }
+  var Q = location.search || '';
+  function fresh() { return { v: 1, seed: (realRandom() * 4294967296) >>> 0, log: [], done: false, ts: realNow(), q: Q }; }
 
   var sess = read();
   if (!sess || sess.v !== 1 || sess.done || !sess.log || realNow() - sess.ts > MAX_AGE) sess = fresh();
+  /* 12/30 (her yes, TG 455): each link keeps its own set. The session remembers the link it was made on (q).
+     - Opened from a different link (?ch=22 while ?ch=17 is unfinished): that link starts its own set; the old taps
+       are never replayed onto different questions. Scores, counts, history and cloud answers are untouched.
+     - Opened plain (menu / Resume, no ?...): goes back to the set she left, same as before.
+     Sessions saved before this change have no q and count as the plain page. */
+  var SQ = typeof sess.q === 'string' ? sess.q : '';
+  if (sess.log.length && SQ !== Q) {
+    if (!Q && SQ) { location.replace(location.pathname + SQ + location.hash); return; }
+    sess = fresh();
+  }
+  sess.q = Q;
   var pending = sess.log.slice();   // what to replay on this load
   write(sess);
 

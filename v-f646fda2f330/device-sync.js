@@ -123,13 +123,18 @@
       var guard = 'dsAdopt:' + path;
       try { if (sessionStorage.getItem(guard) === String(remote.ts)) return; sessionStorage.setItem(guard, String(remote.ts)); } catch (e) {}
       var localOpen = meaningful(local) && !local.done;
-      set(RSKEY, x.sess); lastRsSent = x.sess;
+      // 12/30: each link keeps its own set. Opened from a specific link (?ch=, ?f=...) that is NOT the other
+      // device's set -> stay on this link's own set (do not yank her to a different set).
+      var rs = x.search || '', here = location.search || '';
+      if (here && rs !== here) return;
+      remote.q = rs;                                     // tag the session with its link (resume.js reads q)
+      var adopted = JSON.stringify(remote);
+      set(RSKEY, adopted); lastRsSent = adopted;
       if (!remote.done || localOpen) {
         try { sessionStorage.setItem('dsAdopted', '1'); } catch (e) {}
         // The run was started from a link with its own filter (?f=..., ?only=...): open that same link,
         // or the replay would land on a different question set.
-        var rs = x.search || '';
-        if (!remote.done && rs !== (location.search || '')) location.replace(path + rs + location.hash);
+        if (!remote.done && rs !== here) location.replace(path + rs + location.hash);
         else location.reload();
       }
     }, fail('place pull'));

@@ -1,0 +1,22 @@
+/* planner-skin.css — finishing layer for study pages re-colored by skin.py (html[data-pl-skin]).
+   Colors already come from the build step; this adds the planner type, softer corners and dark mode.
+   Dark mode for these pages = the light build shown through a lightness flip (hues, so clinical
+   meanings, stay put); pictures and the planner menu are flipped back so they look normal. */
+html[data-pl-skin] body{font-family:var(--pl-sans)}
+html[data-pl-skin] h1,html[data-pl-skin] h2,html[data-pl-skin] h3{font-family:var(--pl-display);letter-spacing:-.005em}
+html[data-pl-skin] .q-card,html[data-pl-skin] .panel,html[data-pl-skin] .svg-card,html[data-pl-skin] .score-card,
+html[data-pl-skin] .exam-info,html[data-pl-skin] .cb-wrap{border-radius:18px;box-shadow:0 1px 2px rgba(74,29,63,.05),0 6px 18px rgba(74,29,63,.06)}
+html[data-pl-skin] .opt{border-radius:12px}
+
+html[data-pl-skin][data-pl-theme="dark"]{filter:invert(1) hue-rotate(180deg);background:#fff}
+html[data-pl-skin][data-pl-theme="dark"] img,html[data-pl-skin][data-pl-theme="dark"] video,html[data-pl-skin][data-pl-theme="dark"] picture,
+html[data-pl-skin][data-pl-theme="dark"] .pl-side,html[data-pl-skin][data-pl-theme="dark"] .pl-dock,html[data-pl-skin][data-pl-theme="dark"] .pl-sheet{filter:invert(1) hue-rotate(180deg)}
+@media (prefers-color-scheme:dark){
+  html[data-pl-skin]:not([data-pl-theme="light"]){filter:invert(1) hue-rotate(180deg);background:#fff}
+  html[data-pl-skin]:not([data-pl-theme="light"]) img,html[data-pl-skin]:not([data-pl-theme="light"]) video,
+  html[data-pl-skin]:not([data-pl-theme="light"]) .pl-side,html[data-pl-skin]:not([data-pl-theme="light"]) .pl-dock,
+  html[data-pl-skin]:not([data-pl-theme="light"]) .pl-sheet{filter:invert(1) hue-rotate(180deg)}
+}
+/* glam (TG 442): page titles in a plum-to-bubblegum ink, a soft pink/gold rule under the header */
+html[data-pl-skin] h1{background:linear-gradient(90deg,#5a1f4c,#c42a74 55%,#e0428b);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-pl-skin] body{background-image:radial-gradient(900px 420px at 0% -8%,rgba(255,140,198,.22),transparent 60%),radial-gradient(800px 420px at 100% 0%,rgba(212,169,79,.12),transparent 60%)}
