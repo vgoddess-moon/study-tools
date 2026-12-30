@@ -7,7 +7,7 @@ var questions = window.QUIZ_QUESTIONS || [];
 var answered = {};
 var selections = {};
 
-/* ---- encouragement / activation (personalized to Vivian's why) ---- */
+/* ---- encouragement / activation (personalized) ---- */
 function quizExam() {
   if (/exam4/.test(EXAM_ID || '')) return { key: 'Exam 4', date: '2026-06-25' };
   if (/exam5/.test(EXAM_ID || '')) return { key: 'Exam 5', date: '2026-07-09' };
