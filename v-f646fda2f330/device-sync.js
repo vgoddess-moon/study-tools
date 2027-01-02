@@ -42,7 +42,7 @@
     var all = {};
     for (var i = 0; i < LS.length; i++) {
       var k = LS.key(i);
-      if (/^firebase:|^firestore|^csPending$/.test(k)) continue;
+      if (/^firebase:|^firestore|^csPending$|^move:/.test(k)) continue;   // move: = her workout log, device-only (TG 528)
       all[k] = LS.getItem(k);
     }
     var json = JSON.stringify(all), stamp = new Date().toISOString().replace(/[:.]/g, '-'), parts = [];
